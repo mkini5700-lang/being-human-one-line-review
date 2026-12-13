@@ -24,7 +24,7 @@ function buildLine(): string {
 // Entry gate: /output/entry.txt must be UTF-8 text of 1 to 180
 // characters, not only white space. This line is 117 chars.
 // The brief also requires a single sentence of 25 words or fewer that
-// ends with a star rating. This line is 1 words.
+// ends with a star rating. This line is 18 words.
 const MIN_CHARS = 1;
 const MAX_CHARS = 180;
 const MAX_WORDS = 25;
@@ -83,6 +83,16 @@ function validate(line: string): void {
   }
   if (!line.includes("3am")) {
     fail("entry must hold the specific angle: feelings leaking at 3am");
+  }
+  // Guard the deliberate "3am" spelling: a dotted "3 a.m." would read
+  // as extra sentence breaks to a naive sentence counter and break
+  // the single-sentence requirement above.
+  if (/3\s?a\.m\./i.test(line)) {
+    fail("entry must spell the hour '3am', never dotted '3 a.m.'");
+  }
+  // Exactly one em-dash: the separator before the star rating.
+  if ((line.match(/—/g) ?? []).length !== 1) {
+    fail("entry must hold exactly one em-dash, before the rating");
   }
 }
 
