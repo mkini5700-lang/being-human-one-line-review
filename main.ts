@@ -60,6 +60,11 @@ function validate(line: string): void {
   if (line.includes("  ")) {
     fail("entry contains a double space");
   }
+  // No trailing whitespace: a stray space or tab at the end would
+  // silently inflate the character count and leave a ragged line.
+  if (/[ \t]$/.test(line)) {
+    fail("entry must not end with trailing whitespace");
+  }
   // Single sentence: exactly one terminal period, at the end, and no
   // other sentence-ending punctuation anywhere in the line.
   const terminators = (line.match(/[.!?]/g) ?? []).length;
